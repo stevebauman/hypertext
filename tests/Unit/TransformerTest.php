@@ -129,3 +129,18 @@ it('converts html entities into their true form', function () {
         HTML)
     )->toEqual("Here's some text that is a bit “rough & ready”");
 });
+
+it('returns empty text when filtering empty HTML', function () {
+    expect(transformer()->filter('//a')->toText(''))->toBe('');
+});
+
+it('preserves the libxml error mode when filtering HTML', function (bool $mode) {
+    $previous = libxml_use_internal_errors($mode);
+
+    try {
+        expect(transformer()->filter('//a')->toText('<a>ok</a>'))->toBe('ok');
+        expect(libxml_use_internal_errors())->toBe($mode);
+    } finally {
+        libxml_use_internal_errors($previous);
+    }
+})->with([true, false]);

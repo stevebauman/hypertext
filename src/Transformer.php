@@ -142,13 +142,18 @@ class Transformer
      */
     protected function query(string $html): string
     {
-        libxml_use_internal_errors(true);
+        if ($html === '') {
+            return '';
+        }
 
         $document = new DOMDocument();
+        $previous = libxml_use_internal_errors(true);
 
-        $document->loadHTML($html);
-
-        libxml_use_internal_errors(false);
+        try {
+            $document->loadHTML($html);
+        } finally {
+            libxml_use_internal_errors($previous);
+        }
 
         $elements = (new DOMXPath($document))->query($this->filter);
 
